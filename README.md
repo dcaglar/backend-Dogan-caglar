@@ -236,13 +236,14 @@ testable without external dependencies.
 -~~Used UUIDv7 (time-ordered) for primary keys to optimize B-Tree index performance and insertion speed compared to random UUIDv4(Given uuid-v7 is not breaking the mockedapi contract)~~
 -~~introduce a postgresql database for its robust ACID compliancy and natural suppport UUIDs and preventing data loss~~
 -~~introduce a liquibase to manage db scheme management and create the delivery table~~
-- in order to support high throughput use non-blocking architecture,do not block request threads,
-- introduce r2dbc for a non-blocking db driver to support the high throughput. traditional approach would block .
-- introduce the delivery post endpoint.
+~~- in order to support high throughput use non-blocking architecture,do not block request threads,~~
+~~- introduce r2dbc for a non-blocking db driver to support the high throughput. traditional approach would block .~~
+~~- introduce the delivery post endpoint.~~
 - introduce invoice service endpoint
-- introduce get summary endpoint.
+~~- introduce get summary endpoint.~~
 - Control the concurrent db call(align with db connection pool)
 - Control the concurrent invoice api call   in order to prevent ratelimiting in a typical prod environment.
+- Given limited time , no authentication normally both delivery service and inbvoice service should not accept unauthenitcated reqiuests,also maybe make invoice/delivery service internally accesible only
 ## Target Architecture Proposal : Event Driven Architecture(EDA)
 - Currently different system is coupled to each other,an external service is slow or down,this would directly impact delivery service
 - Also some other services would like to know when a delivery completed.
