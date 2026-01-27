@@ -211,6 +211,7 @@ testable without external dependencies.
 ~~- in order to support high throughput use non-blocking architecture,do not block request threads,~~
 ~~- introduce r2dbc for a non-blocking db driver to support the high throughput. traditional approach would block .~~
 ~~- create db interface  for delivery save using r2dbc~~
+~~create get delivery summry query, it is simply yewsterday's last delivery start - yesterday's first start date divided by number of deliveries -1 , no need to do complex read only tables, no full table scan ,using efficently delivery_started_at_idx~~
 - create the delivery post endpoint.
 - introduce invoice service endpoint
 - introduce get summary endpoint.
