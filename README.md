@@ -193,10 +193,16 @@ This command:
 - An empty application is already set up. You are expected to add the endpoint implementations yourself.
 - [A docker-compose file](./docker-compose.yml) already exists that builds and runs the application. Run this to make the [mock API](#mock-api) and database (that you add yourself) available. You can use the following command `docker-compose up --build`
 
+## Functional Requirements
+- **Users** should be able to create a new delivery (In-Progress/Delivered) with automated state validation.
+- **Jobs** should be able to trigger batch invoicing for delivered items via HTTP 207 Multi-Status.
+- **Analysts** should be able to retrieve yesterday's delivery summary and throughput metrics.
+
+
 ## To-do and considerations
- -Hexagonal Architecture: Strictly separated Domain, Application, 
- and Infrastructure layers. This ensures business logic remains pure and 
- testable without external dependencies.
+-Hexagonal Architecture: Strictly separated Domain, Application,
+and Infrastructure layers. This ensures business logic remains pure and
+testable without external dependencies.
 -~~Domain/Application : implement core domain and application and unit tests(domain ann application) testing Delivery domain invariants~~
 -~~Used UUIDv7 (time-ordered) for primary keys to optimize B-Tree index performance and insertion speed compared to random UUIDv4(Given uuid-v7 is not breaking the mockedapi contract)~~
 -~~introduce a postgresql database for its robust ACID compliancy and natural suppport UUIDs and preventing data loss~~
@@ -206,22 +212,45 @@ This command:
 - introduce the delivery post endpoint.
 - introduce invoice service endpoint
 - introduce get summary endpoint.
-
-- given those delivery info is customer facing,the information about delivery status correct,
- and we should prevent double invoicing,for now just check if invoice id is generated for the delivery
-  and also only process invoice for DELIVERED deliveries.
 - Control the concurrent db call(align with db connection pool)
-- Control the concurrent invoice api call 
-  in order to prevent ratelimiting in a typical prod environment.
+- Control the concurrent invoice api call   in order to prevent ratelimiting in a typical prod environment.
+## Target Architecture Proposal : Event Driven Architecture(EDA)
+- Currently different system is coupled to each other,an external service is slow or down,this would directly impact delivery service
+- Also some other services would like to know when a delivery completed.
 - In a typical prod environment, I woould expect invoice service to be idempotent
   given its critical financial nature,and pass deliveryid as idempotency key
 - Normally I would use a different approach for invoice service, instead of an http call
- i would simply create a billint event from delivery service,and A consumer from billing would simply process invoices
- so that delivery service and billing service would be decouple from each other.
+  i would simply create a billint event from delivery service,and A consumer from billing would simply process invoices
+  so that delivery service and billing service would be decouple from each other.
 - Also given limited time i did not implement a retry logic for failures
- otherwise would implement a retry for failed ones.
+  otherwise would implement a retry for failed ones.
 - Given limited time, i assumed 1-1 reealtionship delivery invoice.
-
+## To-do and considerations
+-Hexagonal Architecture: Strictly separated Domain, Application,
+and Infrastructure layers. This ensures business logic remains pure and
+testable without external dependencies.
+-~~Domain/Application : implement core domain and application and unit tests(domain ann application) testing Delivery domain invariants~~
+-~~Used UUIDv7 (time-ordered) for primary keys to optimize B-Tree index performance and insertion speed compared to random UUIDv4(Given uuid-v7 is not breaking the mockedapi contract)~~
+-~~introduce a postgresql database for its robust ACID compliancy and natural suppport UUIDs and preventing data loss~~
+-~~introduce a liquibase to manage db scheme management and create the delivery table~~
+- in order to support high throughput use non-blocking architecture,do not block request threads,
+- introduce r2dbc for a non-blocking db driver to support the high throughput. traditional approach would block .
+- introduce the delivery post endpoint.
+- introduce invoice service endpoint
+- introduce get summary endpoint.
+- Control the concurrent db call(align with db connection pool)
+- Control the concurrent invoice api call   in order to prevent ratelimiting in a typical prod environment.
+## Target Architecture Proposal : Event Driven Architecture(EDA)
+- Currently different system is coupled to each other,an external service is slow or down,this would directly impact delivery service
+- Also some other services would like to know when a delivery completed.
+- In a typical prod environment, I woould expect invoice service to be idempotent
+  given its critical financial nature,and pass deliveryid as idempotency key
+- Normally I would use a different approach for invoice service, instead of an http call
+  i would simply create a billint event from delivery service,and A consumer from billing would simply process invoices
+  so that delivery service and billing service would be decouple from each other.
+- Also given limited time i did not implement a retry logic for failures
+  otherwise would implement a retry for failed ones.
+- Given limited time, i assumed 1-1 reealtionship delivery invoice.
 ## Sending in the assignment
 - We expect a docker compose file that we can run with `docker-compose up` which should start up a functional application at port 8080 (including dependencies like a database).
 - Create a pull request with your changes. Notify us via e-mail when the assignment is ready for review.
