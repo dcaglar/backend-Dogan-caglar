@@ -40,6 +40,27 @@ class DeliveryController(private val orchestrator: DeliveryOrchestrator) {
     }
 
 
+
+    @PostMapping("/invoice")
+    suspend fun createInvoice(
+        @Valid @RequestBody request: CreateInvoiceRequestDto
+    ): ResponseEntity<List<CreateInvoiceResultDto>> {
+        // Orchestrator handles technical parallelization of the individual IDs
+        val results = orchestrator.createInvoices(request.deliveryIds)
+        return ResponseEntity.status(207)
+            .body(
+                results.map {
+                    CreateInvoiceResultDto(
+                        deliveryId = it.deliveryId,
+                        status = it.status,
+                        invoiceId = it.invoiceId,
+                        error = it.error
+                    )
+                }
+            )
+    }
+
+
     @GetMapping("/business-summary")
     suspend fun getBusinessSummary(): ResponseEntity<BusinessSummary> {
         return ResponseEntity.ok(orchestrator.getBusinessSummary() )

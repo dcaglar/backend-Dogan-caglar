@@ -151,6 +151,7 @@ docker-compose down -v --rmi all && docker-compose up --build -d
 
 ---
 
+
 ### Option 2: Local Development Mode (IDE + Infrastructure)
 if you write code and wanna see your code change effect immediately
 **1. Start the Infrastructure (Database & Mock API)**
@@ -212,11 +213,14 @@ testable without external dependencies.
 ~~- introduce r2dbc for a non-blocking db driver to support the high throughput. traditional approach would block .~~
 ~~- create db interface  for delivery save using r2dbc~~
 ~~create get delivery summry query, it is simply yewsterday's last delivery start - yesterday's first start date divided by number of deliveries -1 , no need to do complex read only tables, no full table scan ,using efficently delivery_started_at_idx~~
-- create the delivery post endpoint.
-- introduce invoice service endpoint
-- introduce get summary endpoint.
-- Control the concurrent db call(align with db connection pool)
-- Control the concurrent invoice api call   in order to prevent ratelimiting in a typical prod environment.
+~~- create the delivery post endpoint.~~
+~~- introduce invoice service endpoint~~
+~~- introduce get summary endpoint.~~
+~~- Control the concurrent db call(align with db connection pool)~~
+~~- Control the concurrent invoice api call   in order to prevent ratelimiting in a typical prod environment.~~
+~~-- Create script testing the endpoints-just curl~~
+- Enable actuator, expose promoteheus,and check metrics
+- create load test with k6
 ## Target Architecture Proposal : Event Driven Architecture(EDA)
 - Currently different system is coupled to each other,an external service is slow or down,this would directly impact delivery service
 - Also some other services would like to know when a delivery completed.

@@ -1,6 +1,7 @@
 package com.ahold.technl.sandbox.domain.model
 
 import com.ahold.technl.sandbox.domain.exception.InvalidDeliveryStateException
+import com.ahold.technl.sandbox.domain.exception.InvalidInvoiceProcessingException
 import com.github.f4b6a3.uuid.UuidCreator
 import java.time.Instant
 import java.util.UUID
@@ -40,6 +41,13 @@ data class Delivery private constructor(
                 )
             }
         }
+    }
+
+    fun processInvoice(invoiceId: String): Delivery {
+        if (this.status != Status.DELIVERED) {
+            throw InvalidInvoiceProcessingException("Item is not DELIVERED,invalid invoice")
+        }
+        return this.copy(invoiceId = invoiceId)
     }
 
     fun completeDelivery(finishedExecutionAt: Instant): Delivery {
