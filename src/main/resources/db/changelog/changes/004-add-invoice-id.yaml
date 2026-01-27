@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-add-invoice-id
+      author: dogan
+      changes:
+        - addColumn:
+            tableName: delivery
+            columns:
+              - column:
+                  name: invoice_id
+                  type: VARCHAR(255)

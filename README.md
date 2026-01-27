@@ -136,6 +136,50 @@ A mock API is exposed on port `8000` which is defined in the [docker-compose fil
 
 
 
+## How to Start
+
+The project is designed for **Zero-Config** startup. You do not need to set any environment variables or secrets manually for local development.
+
+### Option 1: Full Docker Mode (Everything in Containers)
+Use this if you want to run the entire stack (App, DB, Mock API, Migrations) as it would run in production.
+```bash
+# Clear everything and start fresh
+docker-compose down -v --rmi all && docker-compose up --build -d
+```
+- **Application**: [http://localhost:8080/health](http://localhost:8080/health)
+- **Database**: Port 5432 (Internal to Docker)
+
+---
+
+### Option 2: Local Development Mode (IDE + Infrastructure)
+if you write code and wanna see your code change effect immediately
+**1. Start the Infrastructure (Database & Mock API)**
+```bash
+docker-compose up database mock-api migration -d
+```
+*Note: This starts the Postgres DB and Wiremock but NOT the backend application container.*
+
+**2. Run the App from your IDE**
+- Simply run the `main` function in `BackendAssignmentApplication.kt`.
+- The app will automatically use `application.yml` which points to `localhost:5432`.
+- **Zero Hassle**: All database secrets and URLs have safe defaults for local development.
+
+
+To ensure a completely clean environment and a fresh start, follow these steps:
+
+### 1. Destroy and Rebuild
+If you already have containers running or want to reset the database volumes and images, run:
+```bash
+docker compose down -v --rmi all && docker compose up --build -d
+```
+This command:
+- `-v`: Removes all named volumes (clears the database).
+- `--rmi all`: Removes all images (ensures a fresh build).
+- `--build`: Rebuilds the application image.
+- `-d`: Starts the services in the background.
+
+
+
 ## Requirements
 - We do not expect you to spend more than 3 hours on the assignment. You can add items to [**To-do and considerations**](#to-do-and-considerations) for anything that you wanted to do but did not have enough time to complete. In the follow-up interview this assignment will be discussed and you can elaborate/expand on decisions made in the assignment.
 - Write the assignment in **Kotlin** if you are proficient with it. It's also possible to write the assignment in **Java**. However, we prefer **Kotlin** as it is our primary programming language.
@@ -150,7 +194,33 @@ A mock API is exposed on port `8000` which is defined in the [docker-compose fil
 - [A docker-compose file](./docker-compose.yml) already exists that builds and runs the application. Run this to make the [mock API](#mock-api) and database (that you add yourself) available. You can use the following command `docker-compose up --build`
 
 ## To-do and considerations
-- ...
+ -Hexagonal Architecture: Strictly separated Domain, Application, 
+ and Infrastructure layers. This ensures business logic remains pure and 
+ testable without external dependencies.
+-~~Domain/Application : implement core domain and application and unit tests(domain ann application) testing Delivery domain invariants~~
+-~~Used UUIDv7 (time-ordered) for primary keys to optimize B-Tree index performance and insertion speed compared to random UUIDv4(Given uuid-v7 is not breaking the mockedapi contract)~~
+-~~introduce a postgresql database for its robust ACID compliancy and natural suppport UUIDs and preventing data loss~~
+-~~introduce a liquibase to manage db scheme management and create the delivery table~~
+- in order to support high throughput use non-blocking architecture,do not block request threads,
+- introduce r2dbc for a non-blocking db driver to support the high throughput. traditional approach would block .
+- introduce the delivery post endpoint.
+- introduce invoice service endpoint
+- introduce get summary endpoint.
+
+- given those delivery info is customer facing,the information about delivery status correct,
+ and we should prevent double invoicing,for now just check if invoice id is generated for the delivery
+  and also only process invoice for DELIVERED deliveries.
+- Control the concurrent db call(align with db connection pool)
+- Control the concurrent invoice api call 
+  in order to prevent ratelimiting in a typical prod environment.
+- In a typical prod environment, I woould expect invoice service to be idempotent
+  given its critical financial nature,and pass deliveryid as idempotency key
+- Normally I would use a different approach for invoice service, instead of an http call
+ i would simply create a billint event from delivery service,and A consumer from billing would simply process invoices
+ so that delivery service and billing service would be decouple from each other.
+- Also given limited time i did not implement a retry logic for failures
+ otherwise would implement a retry for failed ones.
+- Given limited time, i assumed 1-1 reealtionship delivery invoice.
 
 ## Sending in the assignment
 - We expect a docker compose file that we can run with `docker-compose up` which should start up a functional application at port 8080 (including dependencies like a database).

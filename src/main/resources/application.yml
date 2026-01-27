@@ -1,5 +1,31 @@
 spring:
   application:
     name: backend-assignment
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/ah_delivery
+    username: driver_admin
+    password: secret_logic_99
+    pool:
+      enabled: true
+      initial-size: 5
+      max-size: 20
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
 
 invoice-service.url: "http://localhost:8000"
+
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    org.liquibase: INFO
+    com.ahold.technl: INFO
+
+

@@ -1,1 +1,32 @@
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://database:5432/${POSTGRES_DB:ah_delivery}?connectTimeout=PT5S
+    username: ${POSTGRES_USER:driver_admin}
+    password: ${POSTGRES_PASSWORD:secret_logic_99}
+    pool:
+      max-acquire-time: 5s
+      max-create-connection-time: 5s
+
+
 invoice-service.url: "http://mock-api:8000"
+
+
+
+logging.level.org.springframework.r2dbc: INFO
+logging.level.org.liquibase: DEBUG
+logging.level.liquibase: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true

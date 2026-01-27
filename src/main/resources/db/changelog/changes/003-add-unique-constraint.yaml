@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-unique-constraint-delivery
+      author: dogan
+      changes:
+        - addUniqueConstraint:
+            tableName: delivery
+            columnNames: vehicle_id, started_at
+            constraintName: uq_delivery_business_key

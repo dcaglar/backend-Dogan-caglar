@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-index-on-started-at
+      author: dogan
+      changes:
+        - createIndex:
+            indexName: delivery_started_at_idx
+            tableName: delivery
+            columns:
+              - column:
+                  name: started_at
