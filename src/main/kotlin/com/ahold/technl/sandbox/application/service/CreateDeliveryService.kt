@@ -4,14 +4,11 @@ import com.ahold.technl.sandbox.application.command.CreateDeliveryCommand
 import com.ahold.technl.sandbox.application.command.DeliveryResult
 import com.ahold.technl.sandbox.application.port.inbound.CreateDeliveryUseCase
 import com.ahold.technl.sandbox.domain.model.Delivery
-import com.ahold.technl.sandbox.domain.model.Status
 import com.ahold.technl.sandbox.domain.port.DeliveryRepository
-import com.ahold.technl.sandbox.domain.port.InvoiceGateway
 import org.slf4j.LoggerFactory
 
 class CreateDeliveryService(
-        private val deliveryRepository: DeliveryRepository,
-        private val invoiceGateway: InvoiceGateway
+        private val deliveryRepository: DeliveryRepository
 ) : CreateDeliveryUseCase {
 
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -40,9 +37,6 @@ class CreateDeliveryService(
         val isNew = deliveryRepository.trySave(delivery)
 
         if (isNew) {
-            if (delivery.status == Status.DELIVERED) {
-                invoiceGateway.createInvoice(delivery)
-            }
             return DeliveryResult.Created(delivery)
         }
 

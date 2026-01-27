@@ -155,7 +155,8 @@ docker-compose down -v --rmi all && docker-compose up --build -d
 if you write code and wanna see your code change effect immediately
 **1. Start the Infrastructure (Database & Mock API)**
 ```bash
-docker-compose up database mock-api migration -d
+docker-compose down -v --rmi all && docker-compose up database mock-api migration -d
+
 ```
 *Note: This starts the Postgres DB and Wiremock but NOT the backend application container.*
 
@@ -207,9 +208,10 @@ testable without external dependencies.
 -~~Used UUIDv7 (time-ordered) for primary keys to optimize B-Tree index performance and insertion speed compared to random UUIDv4(Given uuid-v7 is not breaking the mockedapi contract)~~
 -~~introduce a postgresql database for its robust ACID compliancy and natural suppport UUIDs and preventing data loss~~
 -~~introduce a liquibase to manage db scheme management and create the delivery table~~
-- in order to support high throughput use non-blocking architecture,do not block request threads,
-- introduce r2dbc for a non-blocking db driver to support the high throughput. traditional approach would block .
-- introduce the delivery post endpoint.
+~~- in order to support high throughput use non-blocking architecture,do not block request threads,~~
+~~- introduce r2dbc for a non-blocking db driver to support the high throughput. traditional approach would block .~~
+~~- create db interface  for delivery save using r2dbc~~
+- create the delivery post endpoint.
 - introduce invoice service endpoint
 - introduce get summary endpoint.
 - Control the concurrent db call(align with db connection pool)
