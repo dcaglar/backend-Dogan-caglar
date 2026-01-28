@@ -8,6 +8,7 @@ import com.ahold.technl.sandbox.infrastructure.config.r2dbc.DeliveryR2dbcEntity
 import com.ahold.technl.sandbox.infrastructure.config.r2dbc.DeliveryR2dbcRepository
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.util.*
@@ -15,6 +16,8 @@ import java.util.*
 @Repository
 class DeliveryRepositoryAdapter(private val repository: DeliveryR2dbcRepository) :
         DeliveryRepository {
+
+    private val logger = LoggerFactory.getLogger(javaClass)
 
     // Global semaphore for DB access from this adapter
     private val dbSemaphore = Semaphore(20)
@@ -51,6 +54,9 @@ class DeliveryRepositoryAdapter(private val repository: DeliveryR2dbcRepository)
                         finishedAt = delivery.finishedAt,
                         invoiceId = delivery.invoiceId
                 )
+        if (rowsAffected == 0) {
+            logger.warn("tryInsert returned 0 rows affected for veh=${delivery.vehicleId}, startedAt=${delivery.startedAt}. Database believes this is a conflict.")
+        }
         return rowsAffected == 1
     }
 
