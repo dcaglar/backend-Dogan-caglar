@@ -221,6 +221,7 @@ testable without external dependencies.
 ~~- Control the concurrent invoice api call   in order to prevent ratelimiting in a typical prod environment.~~
 ~~-- Create script testing the endpoints-just curl~~
 ~~- Enable actuator, expose promoteheus,and check metrics~~
+- Based on how complex the future reportin request are,then report request could be served from a read optimized table so it would reduce the load on delivery table
 - Create end to end test, more unit test integration test.
 - Add k6 load-test, investigate findings, enable pg_stat, idnetifiy bottlenecks
 - In a typical prod environment, I woould expect invoice service to be idempotent
