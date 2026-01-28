@@ -179,7 +179,8 @@ This command:
 - `--rmi all`: Removes all images (ensures a fresh build).
 - `--build`: Rebuilds the application image.
 - `-d`: Starts the services in the background.
-
+### How to Test 
+I have created simple curl scripts creating deliveries send bach invoice and finding summary,they are under [test-curl-scipts](test-curl-scripts)
 
 
 ## Requirements
@@ -220,6 +221,8 @@ testable without external dependencies.
 ~~- Control the concurrent invoice api call   in order to prevent ratelimiting in a typical prod environment.~~
 ~~-- Create script testing the endpoints-just curl~~
 ~~- Enable actuator, expose promoteheus,and check metrics~~
+- Create end to end test, more unit test integration test.
+- Add k6 load-test, investigate findings, enable pg_stat, idnetifiy bottlenecks
 - In a typical prod environment, I woould expect invoice service to be idempotent
   given its critical financial nature,and pass deliveryid as idempotency key
 - Given limited time , no authentication normally both delivery service and inbvoice service should not accept unauthenitcated reqiuests,also maybe make invoice/delivery service internally accesible only

@@ -15,8 +15,8 @@ PAYLOAD=$(cat <<EOF
   "vehicleId": "VEH-SCRIPT-1",
   "address": "Script Street 123",
   "status": "DELIVERED",
-  "startedAt": "2026-01-26T21:30:00Z",
-  "finishedAt": "2026-01-27T20:30:00Z"
+  "startedAt": "2026-01-27T12:40:00Z",
+  "finishedAt": "2026-01-27T16:30:00Z"
 }
 EOF
 )
